@@ -194,3 +194,32 @@ figcaption{font-size:14px;margin-top:6px;line-height:1.4}
 .note{margin-top:10px;background:#fff4a8;border-radius:4px;padding:10px 14px;box-shadow:2px 3px 8px rgba(0,0,0,.15);transform:rotate(-.6deg);font-size:14.5px}
 .note ul{margin:6px 0 0;padding-left:1.1em}
 @media print{.print-me .note{transform:none;box-shadow:none;border:1px solid #d9c96a;font-size:9pt;padding:2mm 3mm;margin-top:2mm}}
+
+/* ---------- Geheimschrift ---------- */
+.dec-intro{margin:0 0 12px}
+.message{display:flex;flex-wrap:wrap;gap:16px 26px;background:#fffaf0;border:2px dashed #e0c98f;border-radius:14px;padding:16px;margin:8px 0}
+.word{display:flex;gap:4px}
+.gcell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gcell .glyph,.cglyph{height:36px;display:grid;place-items:center}
+.cglyph{font-family:"Special Elite",monospace;font-size:26px;font-weight:700;color:#1b3366;width:32px;text-align:center}
+.gcell input{width:34px;height:38px;padding:0;text-align:center;font:800 20px Nunito,sans-serif;text-transform:uppercase;border:2px solid #d7cfc2;border-radius:8px;background:#fff;letter-spacing:0}
+.gcell input:focus{outline:none;border-color:#e8b64c;box-shadow:0 0 0 3px rgba(232,182,76,.35)}
+.gcell input.revealed{background:#e1f4e8;border-color:#2f8a5c}
+.inlineglyph{display:inline-block;vertical-align:middle;margin:0 4px;background:#fff;border-radius:6px;padding:0 2px}
+.inlineglyph .glyph{width:26px;height:26px}
+.pigkey{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px}
+.pigkey-item{margin:0;background:#faf5e9;border:1px solid #e6dcc8;border-radius:12px;padding:8px;text-align:center}
+.pigkey-grid{width:130px;height:130px;display:block}
+.pigkey-item figcaption{font-weight:800;font-size:13px}
+.slider{background:#f3f8ff;border:2px solid #cfe0f5;border-radius:14px;padding:10px 12px;margin:8px 0 12px;overflow-x:auto}
+.srow{display:flex;gap:2px;font:800 16px "Special Elite",monospace}
+.srow span{width:24px;min-width:24px;text-align:center;padding:3px 0;background:#fff;border-radius:4px}
+.srow.shifted span{background:#1b3366;color:#fff}
+.sctr{display:flex;align-items:center;gap:10px;margin-top:8px}
+.sctr .btn{padding:6px 14px}
+@media print{
+  .print-dec .slider,.print-dec .hint-small{display:none !important}
+  .print-dec .message{border:1px solid #ccc;padding:3mm;gap:4mm 6mm}
+  .print-dec .gcell input{width:9mm;height:9mm;border:0;border-bottom:1.5px solid #333;border-radius:0}
+  .print-dec .pigkey-grid{width:30mm;height:30mm}
+}

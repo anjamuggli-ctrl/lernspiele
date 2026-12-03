@@ -130,6 +130,7 @@
       box.innerHTML = "";
       document.querySelectorAll("[data-sub]").forEach(function (e) { e.textContent = c.subtitle || ""; });
       if (c.type === "schneedoku") renderSchneeDoku(n, box, c);
+      else if (c.type === "geheimschrift") renderGeheim(n, box, c);
       else box.appendChild(el("div", { class: "section" }, c.html || ""));
     }
     function ask() {
@@ -169,23 +170,27 @@
     var fin = new SD.Puzzle(c.final, { help: !!CFG.finalHelp, check: false });
     fin.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fin.root);
+    answerBox(n, c, fin.root, function () { return c.final.answerName + " hat " + c.final.loot.acc + " bewacht."; });
+  }
+
+  function answerBox(n, c, parent, headline) {
     var ab = el("div", { class: "answerbox" });
     var id = "answer-" + n;
     ab.appendChild(el("label", { for: id }, "<b>" + c.final.question + "</b>"));
     var row = el("div", { class: "lockrow" });
-    var inp = el("input", { type: "text", id: id, class: "answer", autocomplete: "off", placeholder: "Name" });
+    var inp = el("input", { type: "text", id: id, class: "answer", autocomplete: "off", placeholder: c.final.placeholder || "Name" });
     var btn = el("button", { class: "btn", type: "button" }, "Antwort senden");
     row.appendChild(inp); row.appendChild(btn); ab.appendChild(row);
     var msg = el("div", { style: "margin-top:10px" }); ab.appendChild(msg);
-    fin.root.appendChild(ab);
+    parent.appendChild(ab);
     function successMsg() {
       msg.className = "msg ok celebrate";
-      msg.innerHTML = "🎉 <b>Richtig!</b> " + c.final.answerName + " hat " + c.final.loot.acc + " bewacht. " + (c.successText || "");
+      msg.innerHTML = "🎉 <b>Richtig!</b> " + headline() + " " + (c.successText || "");
     }
     if (load("solved", {})[n]) successMsg();
     function send() {
       var v = norm(inp.value).toLowerCase();
-      if (!v) { msg.className = "msg err"; msg.textContent = tx("emptyAnswer", "Bitte zuerst einen Namen eingeben."); return; }
+      if (!v) { msg.className = "msg err"; msg.textContent = tx("emptyAnswer", "Bitte zuerst eine Antwort eingeben."); return; }
       var tries = load("tries", {});
       if (c.final.answers.indexOf(v) >= 0) {
         var solvedNow = load("solved", {}), before = !!solvedNow[n];
@@ -209,6 +214,16 @@
     }
     btn.addEventListener("click", send);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+  }
+
+  function renderGeheim(n, b, c) {
+    var G = window.Geheim;
+    b.appendChild(el("div", { class: "section" }, c.intro));
+    c.practice.forEach(function (p) { b.appendChild(new G.Decoder(p, { help: true, check: true }).root); });
+    var fd = new G.Decoder(c.final.decoder, { help: !!CFG.finalHelp, check: false });
+    fd.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
+    b.appendChild(fd.root);
+    answerBox(n, c, fd.root, function () { return c.final.successHead || ""; });
   }
 
   /* ---------- Trainingsseite ---------- */
