@@ -62,7 +62,7 @@
         var tile = el("section", { class: "tile", id: "raetsel-" + i });
         var head = el("div", { class: "tile-head" });
         head.appendChild(el("span", { class: "ico" }, "🔒"));
-        var ht = el("div"); ht.appendChild(el("h2", null, ORD[i - 1] + " Rätsel")); ht.appendChild(el("div", { class: "sub" }, "Gesperrt – du brauchst den Code aus unserem Brief"));
+        var ht = el("div"); ht.appendChild(el("h2", null, ORD[i - 1] + " Rätsel")); ht.appendChild(el("div", { class: "sub" }, "Gesperrt – du brauchst den Code aus meinem Brief"));
         head.appendChild(ht);
         tile.appendChild(head);
         var body = el("div", { class: "tile-body" });
@@ -87,15 +87,15 @@
     var msg = el("div"); box.appendChild(msg);
     function go() {
       var code = inp.value;
-      if (!norm(code)) { msg.className = "msg err"; msg.textContent = "Ohne Code geht es nicht. Schau in unserem Brief nach!"; return; }
-      btn.disabled = true; msg.className = "hint-small"; msg.textContent = "Wir prüfen deinen Code …";
+      if (!norm(code)) { msg.className = "msg err"; msg.textContent = "Ohne Code geht es nicht. Schau in meinem Brief nach!"; return; }
+      btn.disabled = true; msg.className = "hint-small"; msg.textContent = "Ich prüfe deinen Code …";
       decrypt(DATA.tiles[t.i], code).then(function (c) {
         var codes = load("codes", {}); codes[t.i] = norm(code); store("codes", codes);
         openTile(t, c, norm(code));
         t.tile.scrollIntoView({ behavior: "smooth", block: "start" });
       }).catch(function () {
         btn.disabled = false; msg.className = "msg err";
-        msg.textContent = "Dieser Code stimmt nicht. Die Frost-Bande lässt sich nicht so leicht austricksen!";
+        msg.textContent = "Dieser Code stimmt nicht. Dein Wichtel lässt sich nicht so leicht austricksen!";
       });
     }
     btn.addEventListener("click", go);
@@ -136,7 +136,7 @@
     var probe = new SD.Puzzle(c.probe, { help: true, check: true });
     b.appendChild(probe.root);
     var div = el("div", { class: "divider" });
-    div.appendChild(el("p", null, "Fühlst du dich noch nicht bereit für das eigentliche Rätsel? Dann trainiere mit zwei weiteren Fällen der Frost-Bande."));
+    div.appendChild(el("p", null, "Fühlst du dich noch nicht bereit für das eigentliche Rätsel? Dann trainiere mit zwei weiteren Fällen meiner Komplizen."));
     var a = el("a", { class: "btn green", href: "fridolin-training.html" }, "🎿 Zum Trainingslager");
     div.appendChild(a);
     b.appendChild(div);
@@ -180,7 +180,7 @@
       } else {
         tries[t.i] = (tries[t.i] || 0) + 1; store("tries", tries);
         msg.className = "msg err";
-        msg.innerHTML = "❌ Leider falsch. Die Frost-Bande lacht sich ins Fäustchen … Prüfe dein Rätsel nochmals und versuche es dann wieder.";
+        msg.innerHTML = "❌ Leider falsch. Dein Wichtel lacht sich ins Fäustchen … Prüfe dein Rätsel nochmals und versuche es dann wieder.";
       }
     }
     btn.addEventListener("click", send);
