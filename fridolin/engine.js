@@ -200,6 +200,11 @@
       self.cardEls[L] = card; cards.appendChild(card);
     });
     left.appendChild(cards);
+    if (pz.extra && pz.extra.length) {
+      var note = el("div", { class: "note" }, "<b>📌 Zusätzliche Hinweise</b>");
+      var ul = el("ul"); pz.extra.forEach(function (x) { ul.appendChild(el("li", null, x)); });
+      note.appendChild(ul); left.appendChild(note);
+    }
     // Raster
     var right = el("div");
     var tb = el("div", { class: "toolbar" });
