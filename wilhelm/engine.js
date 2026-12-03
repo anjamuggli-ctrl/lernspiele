@@ -47,7 +47,7 @@
     var img = new Image();
     img.alt = g.name;
     img.onload = function () { a.textContent = ""; a.appendChild(img); if (letter) a.appendChild(ini); };
-    img.src = IMG_DIR + key + ".png";
+    img.src = IMG_DIR + key + ".png?v=2";
     var ini = el("span", { class: "ini" }, letter || g.name[0]);
     if (letter) a.appendChild(ini);
     return a;
