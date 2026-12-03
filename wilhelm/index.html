@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wir haben Wilhelm!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800;900&family=Playfair+Display:wght@800&family=Rubik+Mono+One&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fridolin.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="banner">
+  <div class="wrap">
+    <div class="banner-card">
+      <img class="banner-img" src="img/banner.jpg" alt="" onerror="this.classList.add('missing')">
+      <div class="garland" aria-hidden="true"></div>
+      <div class="banner-inner">
+        <h1 class="ransom" data-ransom data-text="WIR HABEN WILHELM!">Wir haben Wilhelm!</h1>
+        <div class="subtitle">Ein Rätselspiel der Frost-Bande</div>
+        <div class="letter">
+          <span class="tape l"></span><span class="tape r"></span>
+          <p>Liebe Tellis</p>
+          <p>Ja, ihr habt richtig gelesen: <b>Wilhelm ist in unserer Gewalt.</b> Es geht ihm den Umständen entsprechend gut.</p>
+          <p>Ihr wollt ihn zurück? Dann müsst ihr ihn euch verdienen. Für jedes Rätsel, das ihr löst, schicken wir euch <b>ein Stück von Wilhelm</b> zurück – ganz diskret per Post.</p>
+          <p>Jedes Rätsel ist mit einem Code verschlossen. Den Code findet ihr immer in unserem neusten Brief. Wie viele Rätsel es gibt? Das entscheiden wir. 😏</p>
+          <p>Keine Polizei. Keine Tricks. Ihr dürft zusammen rätseln – aber <b>keine KI</b>!</p>
+          <p class="sig">– Eure Frost-Bande ❄</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="tiles" class="tiles"></div>
+</main>
+
+<footer>❄ Die Frost-Bande wünscht euch frohe Festtage ❄</footer>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

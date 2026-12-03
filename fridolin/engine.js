@@ -154,7 +154,7 @@
   /* ---------- Rätsel-Widget ---------- */
   function Puzzle(pz, opts) {
     this.pz = pz; this.opts = opts || {};
-    this.key = "fridolin.pz." + pz.id;
+    this.key = ((window.FRIDOLIN_CONFIG && window.FRIDOLIN_CONFIG.storage) || "fridolin") + ".pz." + pz.id;
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(this.key) || "null"); } catch (e) {}
     this.state = saved || { pieces: {}, crosses: {}, done: {}, helpOpen: {} };

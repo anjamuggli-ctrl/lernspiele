@@ -1,15 +1,19 @@
-/* Fridolin – Kacheln, Codes, Antworten und Benachrichtigung */
+/* Rätselspiel – Hauptseite mit Kacheln, Rätselseite, Trainingslager, Antworten und Benachrichtigung */
 (function () {
   "use strict";
   var CFG = window.FRIDOLIN_CONFIG || {};
+  var T = CFG.t || {};
+  var PAGES = CFG.pages || { home: "index.html", puzzle: "raetsel.html", training: "training.html" };
+  var STORE = (CFG.storage || "fridolin") + ".";
   var DATA = window.FRIDOLIN_DATA || { tiles: {} };
   var SD = window.SchneeDoku, el = SD.el;
   var ORD = ["Erstes", "Zweites", "Drittes", "Viertes", "Fünftes", "Sechstes", "Siebtes", "Achtes", "Neuntes", "Zehntes"];
   var ICONS = ["🔎", "✉️", "🖼️", "✏️", "🧠", "⭐", "🎁", "🔔", "🕯️", "❄️"];
+  function tx(k, d) { return T[k] != null ? T[k] : d; }
 
   /* ---------- Speicher ---------- */
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem("fridolin." + k)); return v == null ? d : v; } catch (e) { return d; } }
-  function store(k, v) { try { localStorage.setItem("fridolin." + k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(STORE + k)); return v == null ? d : v; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem(STORE + k, JSON.stringify(v)); } catch (e) {} }
 
   /* ---------- Code entschlüsseln ---------- */
   function norm(s) {
@@ -42,7 +46,7 @@
     var item = box[0];
     fetch("https://api.web3forms.com/submit", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ access_key: CFG.web3formsKey, subject: item.subject, from_name: CFG.fromName || "Fridolin", message: item.message })
+      body: JSON.stringify({ access_key: CFG.web3formsKey, subject: item.subject, from_name: CFG.fromName || "Rätselspiel", message: item.message })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.success) { var b = load("outbox", []); b.shift(); store("outbox", b); if (b.length) setTimeout(flushMail, 1500); }
     }).catch(function () { /* später nochmals versuchen */ });
@@ -51,67 +55,91 @@
     try { return new Date().toLocaleString("de-CH", { timeZone: "Europe/Zurich", dateStyle: "medium", timeStyle: "short" }); }
     catch (e) { return new Date().toString(); }
   }
+  function visible() { return Math.min(CFG.tilesVisible || 1, ORD.length); }
+  function puzzleUrl(i) { return PAGES.puzzle + "?n=" + i; }
 
-  /* ---------- Kacheln ---------- */
-  function renderTiles() {
-    var wrap = document.getElementById("tiles");
-    var n = Math.min(CFG.tilesVisible || 1, ORD.length);
-    var codes = load("codes", {});
-    for (var i = 1; i <= n; i++) {
-      (function (i) {
-        var tile = el("section", { class: "tile", id: "raetsel-" + i });
-        var head = el("div", { class: "tile-head" });
-        head.appendChild(el("span", { class: "ico" }, "🔒"));
-        var ht = el("div"); ht.appendChild(el("h2", null, ORD[i - 1] + " Rätsel")); ht.appendChild(el("div", { class: "sub" }, "Gesperrt – du brauchst den Code aus meinem Brief"));
-        head.appendChild(ht);
-        tile.appendChild(head);
-        var body = el("div", { class: "tile-body" });
-        tile.appendChild(body);
-        wrap.appendChild(tile);
-        var t = { i: i, tile: tile, head: head, ht: ht, body: body };
-        if (codes[i]) {
-          decrypt(DATA.tiles[i], codes[i]).then(function (c) { openTile(t, c, codes[i]); }).catch(function () { lockedView(t); });
-        } else lockedView(t);
-      })(i);
-    }
-  }
-  function lockedView(t) {
-    t.body.innerHTML = "";
+  /* ---------- Code-Eingabe (Hauptseite und Rätselseite) ---------- */
+  function codeBox(i, onOpen) {
     var box = el("div", { class: "lockbox" });
-    var id = "code-" + t.i;
-    box.appendChild(el("label", { for: id }, "Code eingeben:"));
+    var id = "code-" + i;
+    box.appendChild(el("label", { for: id }, tx("codeLabel", "Code eingeben:")));
     var row = el("div", { class: "lockrow" });
     var inp = el("input", { type: "text", id: id, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", placeholder: "CODE" });
-    var btn = el("button", { class: "btn", type: "button" }, "Rätsel starten");
+    var btn = el("button", { class: "btn", type: "button" }, tx("startBtn", "Rätsel starten"));
     row.appendChild(inp); row.appendChild(btn); box.appendChild(row);
     var msg = el("div"); box.appendChild(msg);
     function go() {
       var code = inp.value;
-      if (!norm(code)) { msg.className = "msg err"; msg.textContent = "Ohne Code geht es nicht. Schau in meinem Brief nach!"; return; }
-      btn.disabled = true; msg.className = "hint-small"; msg.textContent = "Ich prüfe deinen Code …";
-      decrypt(DATA.tiles[t.i], code).then(function (c) {
-        var codes = load("codes", {}); codes[t.i] = norm(code); store("codes", codes);
-        openTile(t, c, norm(code));
-        t.tile.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!norm(code)) { msg.className = "msg err"; msg.textContent = tx("noCode", "Ohne Code geht es nicht. Schau im Brief nach!"); return; }
+      btn.disabled = true; msg.className = "hint-small"; msg.textContent = tx("checking", "Der Code wird geprüft …");
+      decrypt(DATA.tiles[i], code).then(function (c) {
+        var codes = load("codes", {}); codes[i] = norm(code); store("codes", codes);
+        onOpen(c, norm(code));
       }).catch(function () {
         btn.disabled = false; msg.className = "msg err";
-        msg.textContent = "Dieser Code stimmt nicht. Dein Wichtel lässt sich nicht so leicht austricksen!";
+        msg.textContent = tx("wrongCode", "Dieser Code stimmt nicht.");
       });
     }
     btn.addEventListener("click", go);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-    t.body.appendChild(box);
+    return box;
   }
-  function openTile(t, content, code) {
-    var solved = load("solved", {});
-    t.tile.classList.add("open");
-    t.head.querySelector(".ico").textContent = ICONS[t.i - 1] || "🔓";
-    t.ht.querySelector(".sub").textContent = content.subtitle || "";
-    var old = t.head.querySelector(".badge"); if (old) old.remove();
-    if (solved[t.i]) t.head.appendChild(el("span", { class: "badge" }, "✔ gelöst"));
-    t.body.innerHTML = "";
-    if (content.type === "schneedoku") renderSchneeDoku(t, content);
-    else t.body.appendChild(el("div", { class: "section" }, content.html || ""));
+
+  /* ---------- Hauptseite: Kacheln ---------- */
+  function renderTiles() {
+    var wrap = document.getElementById("tiles");
+    var codes = load("codes", {}), solved = load("solved", {});
+    for (var i = 1; i <= visible(); i++) {
+      (function (i) {
+        var tile = el("section", { class: "tile", id: "raetsel-" + i });
+        var head = el("div", { class: "tile-head" });
+        head.appendChild(el("span", { class: "ico" }, "🔒"));
+        var ht = el("div"); ht.appendChild(el("h2", null, ORD[i - 1] + " Rätsel"));
+        var sub = el("div", { class: "sub" }, tx("lockedSub", "Gesperrt – Code aus dem Brief nötig"));
+        ht.appendChild(sub); head.appendChild(ht);
+        tile.appendChild(head);
+        var body = el("div", { class: "tile-body" });
+        tile.appendChild(body);
+        wrap.appendChild(tile);
+        function unlocked(c) {
+          head.querySelector(".ico").textContent = ICONS[i - 1] || "🔓";
+          sub.textContent = c.subtitle || "";
+          if (solved[i] && !head.querySelector(".badge")) head.appendChild(el("span", { class: "badge" }, "✔ gelöst"));
+          body.innerHTML = "";
+          body.appendChild(el("p", { class: "hint-small", style: "margin:0 0 10px" }, "🔓 " + tx("unlocked", "Freigeschaltet")));
+          body.appendChild(el("a", { class: "btn green", href: puzzleUrl(i) }, tx("openBtn", "Zum Rätsel") + " →"));
+        }
+        if (codes[i]) {
+          decrypt(DATA.tiles[i], codes[i]).then(unlocked).catch(function () { body.appendChild(codeBox(i, function () { location.href = puzzleUrl(i); })); });
+        } else {
+          body.appendChild(codeBox(i, function () { location.href = puzzleUrl(i); }));
+        }
+      })(i);
+    }
+  }
+
+  /* ---------- Rätselseite ---------- */
+  function renderPuzzlePage() {
+    var box = document.getElementById("puzzle");
+    var n = parseInt(new URLSearchParams(location.search).get("n") || "1", 10);
+    if (!(n >= 1 && n <= visible())) n = 1;
+    document.querySelectorAll("[data-ord]").forEach(function (e) { e.textContent = ORD[n - 1] + " Rätsel"; });
+    document.title = ORD[n - 1] + " Rätsel";
+    var codes = load("codes", {});
+    function show(c) {
+      box.innerHTML = "";
+      document.querySelectorAll("[data-sub]").forEach(function (e) { e.textContent = c.subtitle || ""; });
+      if (c.type === "schneedoku") renderSchneeDoku(n, box, c);
+      else box.appendChild(el("div", { class: "section" }, c.html || ""));
+    }
+    function ask() {
+      box.innerHTML = "";
+      var s = el("div", { class: "section" });
+      s.appendChild(el("p", null, tx("needCode", "Dieses Rätsel ist noch gesperrt.")));
+      s.appendChild(codeBox(n, show));
+      box.appendChild(s);
+    }
+    if (codes[n]) decrypt(DATA.tiles[n], codes[n]).then(show).catch(ask); else ask();
   }
 
   function fillLegend(root) {
@@ -127,8 +155,7 @@
     });
   }
 
-  function renderSchneeDoku(t, c) {
-    var b = t.body;
+  function renderSchneeDoku(n, b, c) {
     var base = CFG.base != null ? CFG.base : "fridolin/";
     var rules = el("div", { class: "section" }, c.rules.split("{{BASE}}").join(base));
     fillLegend(rules);
@@ -136,16 +163,14 @@
     var probe = new SD.Puzzle(c.probe, { help: true, check: true });
     b.appendChild(probe.root);
     var div = el("div", { class: "divider" });
-    div.appendChild(el("p", null, "Fühlst du dich noch nicht bereit für das eigentliche Rätsel? Dann trainiere mit zwei weiteren Fällen meiner Komplizen."));
-    var a = el("a", { class: "btn green", href: "fridolin-training.html" }, "🎿 Zum Trainingslager");
-    div.appendChild(a);
+    div.appendChild(el("p", null, tx("trainingTeaser", "Noch nicht bereit für das eigentliche Rätsel? Dann trainiere mit zwei weiteren Fällen.")));
+    div.appendChild(el("a", { class: "btn green", href: PAGES.training }, "🎿 Zum Trainingslager"));
     b.appendChild(div);
     var fin = new SD.Puzzle(c.final, { help: !!CFG.finalHelp, check: false });
-    var h = fin.root.querySelector("h3"); h.innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
+    fin.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fin.root);
-    // Antwort
     var ab = el("div", { class: "answerbox" });
-    var id = "answer-" + t.i;
+    var id = "answer-" + n;
     ab.appendChild(el("label", { for: id }, "<b>" + c.final.question + "</b>"));
     var row = el("div", { class: "lockrow" });
     var inp = el("input", { type: "text", id: id, class: "answer", autocomplete: "off", placeholder: "Name" });
@@ -153,34 +178,33 @@
     row.appendChild(inp); row.appendChild(btn); ab.appendChild(row);
     var msg = el("div", { style: "margin-top:10px" }); ab.appendChild(msg);
     fin.root.appendChild(ab);
-    var solved = load("solved", {});
     function successMsg() {
       msg.className = "msg ok celebrate";
       msg.innerHTML = "🎉 <b>Richtig!</b> " + c.final.answerName + " hat " + c.final.loot.acc + " bewacht. " + (c.successText || "");
     }
-    if (solved[t.i]) successMsg();
+    if (load("solved", {})[n]) successMsg();
     function send() {
       var v = norm(inp.value).toLowerCase();
-      if (!v) { msg.className = "msg err"; msg.textContent = "Bitte schreib zuerst einen Namen hinein."; return; }
+      if (!v) { msg.className = "msg err"; msg.textContent = tx("emptyAnswer", "Bitte zuerst einen Namen eingeben."); return; }
       var tries = load("tries", {});
       if (c.final.answers.indexOf(v) >= 0) {
-        var solvedNow = load("solved", {}), before = !!solvedNow[t.i];
-        solvedNow[t.i] = Date.now(); store("solved", solvedNow);
+        var solvedNow = load("solved", {}), before = !!solvedNow[n];
+        solvedNow[n] = Date.now(); store("solved", solvedNow);
         successMsg();
-        if (!t.head.querySelector(".badge")) t.head.appendChild(el("span", { class: "badge" }, "✔ gelöst"));
-        queueMail("❄ Fridolin: Rätsel " + t.i + " gelöst – " + c.subtitle, [
-          "Manuela hat ein Rätsel gelöst!", "",
-          "Rätsel: " + t.i + " (" + ORD[t.i - 1] + " Rätsel) – " + c.subtitle + ": " + c.final.title,
+        queueMail("❄ " + (CFG.game || "Rätselspiel") + ": Rätsel " + n + " gelöst – " + c.subtitle, [
+          (CFG.player || "Jemand") + " hat ein Rätsel gelöst!", "",
+          "Spiel: " + (CFG.game || "") + " (" + location.host + location.pathname.replace(/[^/]*$/, "") + ")",
+          "Rätsel: " + n + " (" + ORD[n - 1] + " Rätsel) – " + c.subtitle + ": " + c.final.title,
           "Eingegebene Antwort: " + inp.value.trim(),
           "Zeit: " + now(),
-          "Falsche Versuche vorher: " + (tries[t.i] || 0),
+          "Falsche Versuche vorher: " + (tries[n] || 0),
           "Auf diesem Gerät schon früher gelöst: " + (before ? "JA – also nichts Neues (nur nochmals gelöst)" : "nein, zum ersten Mal"),
           "", "Nächstes Päckchen: " + (c.nextParcel || "–")
         ]);
       } else {
-        tries[t.i] = (tries[t.i] || 0) + 1; store("tries", tries);
+        tries[n] = (tries[n] || 0) + 1; store("tries", tries);
         msg.className = "msg err";
-        msg.innerHTML = "❌ Leider falsch. Dein Wichtel lacht sich ins Fäustchen … Prüfe dein Rätsel nochmals und versuche es dann wieder.";
+        msg.innerHTML = tx("wrongAnswer", "❌ Leider falsch.");
       }
     }
     btn.addEventListener("click", send);
@@ -198,7 +222,7 @@
     function ask() {
       box.innerHTML = "";
       var s = el("div", { class: "section" });
-      s.appendChild(el("p", null, "Das Trainingslager öffnet sich mit dem Code des ersten Rätsels."));
+      s.appendChild(el("p", null, tx("trainingNeedCode", "Das Trainingslager öffnet sich mit dem Code des ersten Rätsels.")));
       var row = el("div", { class: "lockrow" });
       var inp = el("input", { type: "text", autocomplete: "off", placeholder: "CODE" });
       var btn = el("button", { class: "btn", type: "button" }, "Öffnen");
@@ -207,7 +231,7 @@
       function go() {
         decrypt(DATA.training, inp.value).then(function (c) {
           var cs = load("codes", {}); cs[1] = norm(inp.value); store("codes", cs); show(c);
-        }).catch(function () { msg.className = "msg err"; msg.textContent = "Dieser Code stimmt nicht."; });
+        }).catch(function () { msg.className = "msg err"; msg.textContent = tx("wrongCode", "Dieser Code stimmt nicht."); });
       }
       btn.addEventListener("click", go);
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
@@ -259,9 +283,14 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-ransom]").forEach(ransom);
+    document.querySelectorAll("[data-go]").forEach(function (a) {
+      var g = a.getAttribute("data-go");
+      a.setAttribute("href", g === "home" ? PAGES.home : g === "training" ? PAGES.training : puzzleUrl(1));
+    });
     snow();
     flushMail();
     if (document.getElementById("tiles")) renderTiles();
+    if (document.getElementById("puzzle")) renderPuzzlePage();
     if (document.getElementById("training")) renderTraining();
   });
 })();

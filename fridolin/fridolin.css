@@ -63,7 +63,7 @@ header.banner{padding:28px 0 8px}
 .tile-head .ico{font-size:28px}
 .tile-head h2{margin:0;font-family:"Mountains of Christmas",cursive;font-size:30px;line-height:1}
 .tile-head .sub{font-size:14px;opacity:.9}
-.tile-head .badge{margin-left:auto;background:var(--gold);color:#3a2500;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.tile-head .badge{margin-left:auto;white-space:nowrap;background:var(--gold);color:#3a2500;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
 .tile-body{padding:18px}
 .lockbox{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .lockbox label{font-weight:700}

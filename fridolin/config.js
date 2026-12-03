@@ -1,18 +1,30 @@
-/* ==== Einstellungen für das Fridolin-Rätselspiel ==== */
+/* Einstellungen für das Rätselspiel. web3formsKey: Zugangsschlüssel von web3forms.com (leer = keine E-Mails).
+   tilesVisible: wie viele Rätsel-Kacheln sichtbar sind. finalHelp: Hilfe-Knopf auch beim eigentlichen Rätsel. */
 window.FRIDOLIN_CONFIG = {
-  // Web3Forms-Zugangsschlüssel (gratis auf https://web3forms.com mit deiner E-Mail-Adresse holen).
-  // Leer lassen = es werden keine E-Mails verschickt (z. B. beim Testen).
-  web3formsKey: "",
-
-  // Wie viele Rätsel-Kacheln sichtbar sind. Testversion: 6. Live-Version: mit 1 starten und hochzählen.
-  tilesVisible: 1,
-
-  // Hilfe-Knopf auch beim eigentlichen (schweren) Rätsel anzeigen?
-  finalHelp: false,
-
-  // Ordner mit Bildern und Skripten, von der Seite aus gesehen
-  base: "",
-
-  // Name, der in der E-Mail als Absender erscheint
-  fromName: "Fridolin-Rätselspiel"
+  "web3formsKey": "",
+  "tilesVisible": 1,
+  "finalHelp": false,
+  "fromName": "Rätselspiel Fridolin",
+  "base": "",
+  "pages": {
+    "home": "index.html",
+    "puzzle": "raetsel.html",
+    "training": "training.html"
+  },
+  "storage": "fridolin",
+  "game": "Fridolin",
+  "player": "Manuela",
+  "t": {
+    "lockedSub": "Gesperrt – du brauchst den Code aus meinem Brief",
+    "noCode": "Ohne Code geht es nicht. Schau in meinem Brief nach!",
+    "checking": "Ich prüfe deinen Code …",
+    "wrongCode": "Dieser Code stimmt nicht. Dein Wichtel lässt sich nicht so leicht austricksen!",
+    "trainingTeaser": "Fühlst du dich noch nicht bereit für das eigentliche Rätsel? Dann trainiere mit zwei weiteren Fällen meiner Komplizen.",
+    "wrongAnswer": "❌ Leider falsch. Dein Wichtel lacht sich ins Fäustchen … Prüfe dein Rätsel nochmals und versuche es dann wieder.",
+    "emptyAnswer": "Bitte schreib zuerst einen Namen hinein.",
+    "needCode": "Dieses Rätsel ist noch gesperrt. Gib den Code aus meinem Brief ein:",
+    "trainingNeedCode": "Das Trainingslager öffnet sich mit dem Code des ersten Rätsels.",
+    "unlocked": "Freigeschaltet",
+    "openBtn": "Zum Rätsel"
+  }
 };
