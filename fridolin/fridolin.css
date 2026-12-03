@@ -1,0 +1,193 @@
+/* ==== Fridolin – ein Rätselspiel der Frost-Bande ==== */
+:root{
+  --night:#0f1f3d; --night2:#1b3366; --red:#b3202a; --red2:#d8343f; --gold:#e8b64c;
+  --green:#1f6b45; --green2:#2f8a5c; --snow:#fbfaf6; --paper:#fffaf0; --ink:#2a2522; --muted:#6d655e;
+  --radius:18px; --shadow:0 10px 30px rgba(10,20,40,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+  background:var(--night) radial-gradient(ellipse at top,#27477f 0%,#0f1f3d 60%) fixed;
+  line-height:1.5; min-height:100vh;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main,header.banner,footer{position:relative;z-index:1}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+
+/* ---------- Banner ---------- */
+header.banner{padding:28px 0 8px}
+.banner-card{
+  position:relative; overflow:hidden; border-radius:26px; box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#16305f 0%,#0d1a35 70%); color:#fff;
+  border:3px solid rgba(232,182,76,.55);
+}
+.banner-img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover}
+.banner-img.missing{display:none}
+.banner-inner{padding:26px 26px 30px;text-align:center}
+.garland{height:26px;background:
+  radial-gradient(circle at 10px 6px,#d8343f 5px,transparent 6px) 0 0/40px 26px repeat-x,
+  radial-gradient(circle at 30px 14px,#e8b64c 5px,transparent 6px) 0 0/40px 26px repeat-x,
+  radial-gradient(circle at 20px 20px,#2f8a5c 5px,transparent 6px) 0 0/40px 26px repeat-x;
+  opacity:.9}
+.ransom{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px;margin:10px 0 6px}
+.ransom .w{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:0 8px;max-width:100%}
+.ransom span{
+  display:inline-block; padding:2px clamp(3px,1vw,7px) 0; font-size:clamp(19px,5.4vw,52px); line-height:1.1;
+  box-shadow:2px 3px 0 rgba(0,0,0,.35);
+}
+.subtitle{font-family:"Mountains of Christmas",cursive;font-size:clamp(24px,3.6vw,34px);color:var(--gold);margin:4px 0 14px;font-weight:700}
+.letter{
+  max-width:720px;margin:0 auto;text-align:left;background:var(--paper);color:var(--ink);
+  border-radius:12px;padding:20px 24px;font-size:17px;transform:rotate(-.6deg);
+  box-shadow:0 6px 18px rgba(0,0,0,.35); position:relative;
+  background-image:repeating-linear-gradient(transparent 0 29px,rgba(80,110,160,.13) 29px 30px);
+}
+.letter p{margin:.2em 0 .7em}
+.letter .sig{font-family:"Special Elite",monospace;text-align:right;margin-top:10px}
+.tape{position:absolute;width:90px;height:26px;background:rgba(240,225,170,.75);top:-12px}
+.tape.l{left:24px;transform:rotate(-8deg)} .tape.r{right:24px;transform:rotate(7deg)}
+
+/* ---------- Kacheln ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:26px 0 40px}
+.tile{
+  background:var(--snow); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+  border:2px solid rgba(255,255,255,.7); display:flex; flex-direction:column;
+}
+.tile.open{grid-column:1/-1}
+.tile-head{
+  display:flex;align-items:center;gap:12px;padding:14px 18px;color:#fff;
+  background:linear-gradient(90deg,var(--red) 0%,#8e1820 100%);
+}
+.tile:nth-child(even) .tile-head{background:linear-gradient(90deg,var(--green) 0%,#164d32 100%)}
+.tile-head .ico{font-size:28px}
+.tile-head h2{margin:0;font-family:"Mountains of Christmas",cursive;font-size:30px;line-height:1}
+.tile-head .sub{font-size:14px;opacity:.9}
+.tile-head .badge{margin-left:auto;background:var(--gold);color:#3a2500;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.tile-body{padding:18px}
+.lockbox{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.lockbox label{font-weight:700}
+.lockrow{display:flex;gap:8px}
+.lockrow input{flex:1;min-width:0}
+input[type=text]{
+  font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid #d7cfc2;background:#fff;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+input.answer{text-transform:none;letter-spacing:0}
+input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,182,76,.35)}
+.btn{
+  font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;
+  background:var(--red);color:#fff;box-shadow:0 3px 0 #7b131a;transition:transform .08s;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7b131a}
+.btn.green{background:var(--green2);box-shadow:0 3px 0 #145034}
+.btn.gold{background:var(--gold);color:#3a2500;box-shadow:0 3px 0 #a37a20}
+.btn.ghost{background:#efe9df;color:var(--ink);box-shadow:0 3px 0 #cfc5b5}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{border-radius:12px;padding:10px 14px;font-weight:600}
+.msg.err{background:#fde3e3;color:#8b1a1a}
+.msg.ok{background:#e1f4e8;color:#145034}
+.msg.info{background:#fff3d6;color:#5a4100}
+.hint-small{color:var(--muted);font-size:14px}
+
+/* ---------- Inhalt ---------- */
+.section{background:#fff;border-radius:16px;padding:18px 20px;margin:0 0 18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.section h3{margin:0 0 8px;font-size:22px;color:var(--red)}
+.section h4{margin:16px 0 6px;font-size:17px;color:var(--green)}
+.section ul{margin:.3em 0 .8em;padding-left:1.2em}
+.section li{margin:.2em 0}
+details.rules>summary{cursor:pointer;font-weight:800;font-size:20px;color:var(--red);list-style:none}
+details.rules>summary::before{content:"▸ ";color:var(--gold)}
+details.rules[open]>summary::before{content:"▾ "}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.legend .it{display:flex;align-items:center;gap:8px;background:#faf6ee;border-radius:10px;padding:6px 8px;font-size:14px}
+.legend svg{width:38px;height:38px;flex:none}
+.legend .ok{border-left:5px solid var(--green2)} .legend .no{border-left:5px solid var(--red2)} .legend .win{border-left:5px solid #6aa8d8}
+.divider{
+  text-align:center;background:linear-gradient(90deg,#fff3d6,#fffaf0,#fff3d6);border:2px dashed var(--gold);
+  border-radius:16px;padding:16px;margin:0 0 18px;
+}
+.divider p{margin:0 0 10px;font-weight:700}
+
+/* ---------- Rätsel ---------- */
+.puzzle .story{font-style:italic;color:var(--muted);margin:0 0 12px}
+.pz-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+@media (max-width:820px){.pz-layout{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:1fr;gap:8px}
+.card{
+  display:flex;gap:10px;align-items:center;background:#faf6ee;border-radius:12px;padding:6px 8px;
+  border:2px solid transparent;cursor:pointer;user-select:none;transition:background .15s;
+}
+.card:hover{background:#f4ecdd}
+.card.sel{border-color:var(--gold);background:#fff3d6}
+.card.done .clue{text-decoration:line-through;opacity:.55}
+.card.loot{background:#eef4fb}
+.avatar{
+  width:54px;height:54px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:30px;
+  background:#fff;position:relative;overflow:hidden;border:3px solid var(--c,#999);
+}
+.avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.avatar .ini{position:absolute;right:-1px;bottom:-1px;background:var(--c,#999);color:#fff;font-weight:900;font-size:12px;
+  border-radius:8px 0 0 0;padding:0 4px;line-height:16px}
+.card .nm{font-weight:800}
+.card .clue{font-size:14.5px}
+.card .tick{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tool{
+  font:inherit;font-weight:800;border-radius:10px;border:2px solid #ddd3c4;background:#fff;padding:4px 9px;cursor:pointer;min-width:38px;
+}
+.tool.sel{border-color:var(--gold);background:#fff3d6}
+.tool .dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;background:var(--c)}
+.gridbox{background:#fff;border-radius:14px;padding:6px;box-shadow:inset 0 0 0 1px #eee}
+.gridbox svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.cell-hit{cursor:pointer}
+.pz-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.helpbox{background:#f3f8ff;border:2px solid #cfe0f5;border-radius:14px;padding:12px 16px;margin-top:6px}
+.helpbox h5{margin:4px 0 6px;font-size:15px;color:#1b4f8a}
+.helpbox ul{margin:0 0 8px;padding-left:1.1em}
+.helpbox li{margin:.15em 0}
+.helpbox .next{background:#fff;border-radius:10px;padding:8px 12px;margin-top:6px}
+.answerbox{margin-top:14px;background:#fff3d6;border-radius:14px;padding:14px}
+.answerbox .lockrow{margin-top:6px}
+.celebrate{font-size:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:.92}
+footer{color:#c9d4ea;text-align:center;font-size:13px;padding:10px 0 30px}
+.back{display:inline-block;margin:18px 0 0;color:#fff;font-weight:700}
+@media print{#snow{display:none} body{background:#fff}}
+@media (max-width:600px){.tile-body{padding:8px}.section{padding:14px 12px}.wrap{padding:0 10px}.letter{padding:16px}}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:12px 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:10px 0}
+.pics figure,.steps figure{margin:0;background:#faf5e9;border-radius:12px;padding:8px;border:1px solid #e6dcc8}
+.pics img,.steps img{width:100%;height:auto;display:block;border-radius:8px}
+figcaption{font-size:14px;margin-top:6px;line-height:1.4}
+.sym{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;border:2px solid #34312e;font-size:12px;vertical-align:middle}
+.sym.tri{background:#4f6c8f}.sym.dot{background:#a65f58}.sym.sq{background:#5d7d68}
+.gridbox{background:#faf5e9}
+
+/* ---------- Drucken: ein Rätsel auf A4 quer ---------- */
+.print-only{display:none}
+#print-area{display:none}
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing > *:not(#print-area){display:none !important}
+  #print-area{display:block}
+  .print-me{width:279mm;margin:0;padding:0 !important;box-shadow:none !important;border-radius:0;background:#fff}
+  .print-me h3{font-size:16pt;margin:0 0 1mm}
+  .print-me .story{font-size:9.5pt;margin:0 0 2mm}
+  .print-me .pz-layout{display:grid;grid-template-columns:100mm 1fr;gap:6mm;align-items:start}
+  .print-me .hint-small,.print-me .toolbar,.print-me .pz-actions,.print-me .helpbox,.print-me .answerbox,.print-me .marks{display:none !important}
+  .print-me .cards{gap:1.3mm}
+  .print-me .card{padding:1mm 2mm;border:1px solid #ddd3c4 !important;background:#faf6ee !important;break-inside:avoid}
+  .print-me .card.done .clue{text-decoration:none;opacity:1}
+  .print-me .avatar{width:10mm;height:10mm;border-width:2px;font-size:16pt;border-radius:2mm}
+  .print-me .avatar .ini{font-size:7pt;line-height:9pt}
+  .print-me .card .nm{font-size:9.5pt}
+  .print-me .card .clue{font-size:9pt;line-height:1.25}
+  .print-me .gridbox{padding:0;box-shadow:none;background:none}
+  .print-me .gridbox svg{width:auto;height:168mm;max-width:100%;display:block;margin:0 auto}
+  .print-me .print-only{display:block}
+  .print-me .answerline{margin-top:5mm;font-weight:800;font-size:10.5pt}
+  .print-me .answerline span{display:block;width:95mm;height:8mm;border-bottom:1.5px solid #333;margin-left:3mm}
+}
