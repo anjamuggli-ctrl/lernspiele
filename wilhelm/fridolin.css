@@ -223,3 +223,36 @@ figcaption{font-size:14px;margin-top:6px;line-height:1.4}
   .print-dec .gcell input{width:9mm;height:9mm;border:0;border-bottom:1.5px solid #333;border-radius:0}
   .print-dec .pigkey-grid{width:30mm;height:30mm}
 }
+
+/* ---------- Bilderrätsel ---------- */
+.rebus{position:relative;background:#fffaf0;border:2px solid #efe2c4;border-radius:16px;padding:14px 16px 12px 46px;margin:0 0 14px}
+.rnum{position:absolute;left:12px;top:14px;width:26px;height:26px;border-radius:50%;background:#1b3366;color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px}
+.requation{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px}
+.rpic{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.08);min-width:78px}
+.remoji{font-size:54px;line-height:1.1}
+.rlabel{font-size:12px;color:#6d655e;font-weight:700}
+.rop{font:800 20px "Special Elite",monospace;padding:6px 10px;border-radius:10px;background:#fff;border:2px solid #ddd3c4}
+.rop.plus{border:0;background:none;font-size:28px;color:#1b3366;padding:0}
+.rop.minus{color:#b3202a;border-color:#f0c4c4}
+.rop.add{color:#1f6b45;border-color:#bfe0cc}
+.rop.repl{color:#1b3366;border-color:#c9d8ef}
+.rboxes{display:flex;flex-wrap:wrap;gap:5px}
+.rbox{position:relative}
+.rbox input,.rbox.ro{width:38px;height:42px;padding:0;text-align:center;font:800 21px Nunito,sans-serif;text-transform:uppercase;border:2px solid #d7cfc2;border-radius:8px;background:#fff;letter-spacing:0}
+.rbox.ro{display:grid;place-items:center}
+.rbox.mark input,.rbox.mark.ro{border-color:#e8b64c;background:#fff6dc;box-shadow:0 0 0 2px #e8b64c}
+.rbox .num{position:absolute;top:-8px;right:-6px;background:#e8b64c;color:#3a2500;font-size:10px;font-weight:900;border-radius:8px;padding:0 4px;z-index:1}
+.rbox input.revealed{background:#e1f4e8;border-color:#2f8a5c}
+.ractions{display:flex;gap:6px;margin-top:10px}
+.btn.small{padding:6px 12px;font-size:14px}
+.rfeedback{margin-top:8px}
+.rfeedback:empty{display:none}
+.lsgrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#1b3366;color:#fff;border-radius:14px;padding:12px 16px;margin:6px 0 8px}
+.lsglabel{font-weight:900;font-size:18px}
+.lsgrow .rbox.ro{color:#2a2522}
+@media print{
+  .print-rebus .ractions,.print-rebus .rfeedback{display:none !important}
+  .print-rebus .rebus{break-inside:avoid;padding:2mm 3mm 2mm 10mm;margin:0 0 2mm}
+  .print-rebus .remoji{font-size:30pt}
+  .print-rebus .lsgrow{background:#fff;color:#000;border:1px solid #999}
+}

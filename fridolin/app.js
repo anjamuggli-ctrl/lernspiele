@@ -131,6 +131,7 @@
       document.querySelectorAll("[data-sub]").forEach(function (e) { e.textContent = c.subtitle || ""; });
       if (c.type === "schneedoku") renderSchneeDoku(n, box, c);
       else if (c.type === "geheimschrift") renderGeheim(n, box, c);
+      else if (c.type === "rebus") renderRebus(n, box, c);
       else box.appendChild(el("div", { class: "section" }, c.html || ""));
     }
     function ask() {
@@ -224,6 +225,16 @@
     fd.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fd.root);
     answerBox(n, c, fd.root, function () { return c.final.successHead || ""; });
+  }
+
+  function renderRebus(n, b, c) {
+    var R = window.Rebus;
+    b.appendChild(el("div", { class: "section" }, c.intro));
+    b.appendChild(new R.RebusSet(c.practice, { help: true, check: true }).root);
+    var fs = new R.RebusSet(c.final.set, { help: !!CFG.finalHelp, check: false });
+    fs.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
+    b.appendChild(fs.root);
+    answerBox(n, c, fs.root, function () { return c.final.successHead || ""; });
   }
 
   /* ---------- Trainingsseite ---------- */
