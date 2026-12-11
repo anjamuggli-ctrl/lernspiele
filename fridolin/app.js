@@ -132,6 +132,7 @@
       if (c.type === "schneedoku") renderSchneeDoku(n, box, c);
       else if (c.type === "geheimschrift") renderGeheim(n, box, c);
       else if (c.type === "rebus") renderRebus(n, box, c);
+      else if (c.type === "nonogramm") renderNono(n, box, c);
       else box.appendChild(el("div", { class: "section" }, c.html || ""));
     }
     function ask() {
@@ -235,6 +236,16 @@
     fs.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fs.root);
     answerBox(n, c, fs.root, function () { return c.final.successHead || ""; });
+  }
+
+  function renderNono(n, b, c) {
+    var N = window.Nonogramm;
+    b.appendChild(el("div", { class: "section" }, c.intro));
+    c.practice.forEach(function (p) { b.appendChild(new N.Nono(p, { help: true, check: true }).root); });
+    var f = new N.Nono(c.final.nono, { help: !!CFG.finalHelp, check: false });
+    f.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
+    b.appendChild(f.root);
+    answerBox(n, c, f.root, function () { return c.final.successHead || ""; });
   }
 
   /* ---------- Trainingsseite ---------- */

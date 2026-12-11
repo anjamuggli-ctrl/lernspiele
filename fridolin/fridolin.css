@@ -256,3 +256,26 @@ figcaption{font-size:14px;margin-top:6px;line-height:1.4}
   .print-rebus .remoji{font-size:30pt}
   .print-rebus .lsgrow{background:#fff;color:#000;border:1px solid #999}
 }
+
+/* ---------- Nonogramm ---------- */
+.nono-wrap{overflow-x:auto;padding:4px 0 8px}
+.nono-grid{border-collapse:collapse;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.nono-grid td{width:var(--cs,26px);height:var(--cs,26px);min-width:18px;min-height:18px;border:1px solid #b9ae9c;background:#fff;cursor:pointer;position:relative;padding:0}
+.nono-grid td.b5{border-right:2.5px solid #34312e}
+.nono-grid tr.b5 td{border-bottom:2.5px solid #34312e}
+.nono-grid td.on{background:#1b3366}
+.nono-grid td.x::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#9a4b43;font-size:13px;font-weight:900}
+.nono-grid td.hl{box-shadow:inset 0 0 0 3px #e8b64c}
+.nono-grid td.on.hl{box-shadow:inset 0 0 0 3px #e8b64c}
+.nono-grid th{font:800 13px Nunito,sans-serif;color:#2a2522;background:#faf5e9}
+.nono-grid th.cclue{vertical-align:bottom;padding:3px 0;border-left:1px solid #e6dcc8}
+.nono-grid th.cclue span{display:block;line-height:1.25}
+.nono-grid th.cclue.b5{border-right:2.5px solid #34312e}
+.nono-grid th.rclue{text-align:right;padding:0 8px;white-space:nowrap;border-top:1px solid #e6dcc8}
+.nono-grid th.done{color:#b9ae9c;background:#eef6ef}
+.nono-grid tbody tr:first-child td{border-top:2.5px solid #34312e}
+.nono-grid tbody td:nth-child(2){border-left:2.5px solid #34312e}
+.nono-grid tbody tr td:last-child{border-right:2.5px solid #34312e}
+.nono-grid tbody tr:last-child td{border-bottom:2.5px solid #34312e}
+@media (max-width:600px){.nono-grid td{width:20px;height:20px}.nono-grid th{font-size:11px}}
+@media print{.print-nono .nono-grid td{width:8mm;height:8mm}.print-nono .hint-small{display:none}}
