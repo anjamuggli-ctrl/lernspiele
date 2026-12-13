@@ -189,7 +189,10 @@
       msg.className = "msg ok celebrate";
       msg.innerHTML = "🎉 <b>Richtig!</b> " + headline() + " " + (c.successText || "");
     }
-    if (load("solved", {})[n]) successMsg();
+    function showReveal(anim) {
+      if (c.final.reveal && window.Nonogramm) window.Nonogramm.reveal(ab, c.final.reveal.img, c.final.reveal.word || "", anim);
+    }
+    if (load("solved", {})[n]) { successMsg(); showReveal(false); }
     function send() {
       var v = norm(inp.value).toLowerCase();
       if (!v) { msg.className = "msg err"; msg.textContent = tx("emptyAnswer", "Bitte zuerst eine Antwort eingeben."); return; }
@@ -197,7 +200,7 @@
       if (c.final.answers.indexOf(v) >= 0) {
         var solvedNow = load("solved", {}), before = !!solvedNow[n];
         solvedNow[n] = Date.now(); store("solved", solvedNow);
-        successMsg();
+        successMsg(); showReveal(true);
         queueMail("❄ " + (CFG.game || "Rätselspiel") + ": Rätsel " + n + " gelöst – " + c.subtitle, [
           (CFG.player || "Jemand") + " hat ein Rätsel gelöst!", "",
           "Spiel: " + (CFG.game || "") + " (" + location.host + location.pathname.replace(/[^/]*$/, "") + ")",

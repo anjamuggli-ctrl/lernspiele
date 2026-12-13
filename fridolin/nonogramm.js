@@ -213,7 +213,11 @@
   Nono.prototype.check = function () {
     var b = this.box; b.style.display = "block"; b.innerHTML = "";
     var wrong = this.wrongCells();
-    if (this.solved()) { b.appendChild(el("div", { class: "msg ok celebrate" }, "🎉 Gelöst! " + (this.p.done || ""))); return; }
+    if (this.solved()) {
+      b.appendChild(el("div", { class: "msg ok celebrate" }, "🎉 Gelöst! " + (this.p.done || "")));
+      if (this.p.reveal) reveal(b, this.p.reveal.img, this.p.reveal.word, true);
+      return;
+    }
     if (wrong.length) b.appendChild(el("div", { class: "msg err" }, wrong.length + (wrong.length > 1 ? " Felder sind" : " Feld ist") + " falsch markiert. Tipp: Drücke auf «Hilfe»."));
     else b.appendChild(el("div", { class: "msg info" }, "Bisher stimmt alles – es fehlen aber noch Felder."));
   };
@@ -232,5 +236,36 @@
     setTimeout(function () { window.print(); }, 50);
   };
 
-  window.Nonogramm = { Nono: Nono };
+  /* ---------- Bild-Enthüllung: verpixelt → scharf ---------- */
+  function imgDir() { var c = window.FRIDOLIN_CONFIG || {}; return (c.base != null ? c.base : "fridolin/") + "img/"; }
+  function reveal(container, file, word, animate) {
+    var old = container.querySelector(".reveal"); if (old) old.remove();
+    var box = el("div", { class: "reveal" });
+    var cv = document.createElement("canvas"); box.appendChild(cv);
+    var cap = el("div", { class: "reveal-word" }, word || ""); if (!word) cap.style.display = "none";
+    box.appendChild(cap);
+    container.appendChild(box);
+    var img = new Image();
+    img.onload = function () {
+      var W = img.naturalWidth, H = img.naturalHeight;
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext("2d");
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!animate || reduce) { ctx.drawImage(img, 0, 0); box.classList.add("done"); return; }
+      var steps = [64, 48, 36, 28, 22, 17, 13, 10, 8, 6, 4, 3, 2], i = 0;
+      var tmp = document.createElement("canvas"), tc = tmp.getContext("2d");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      (function frame() {
+        if (i >= steps.length) { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0); box.classList.add("done"); return; }
+        var b = steps[i++], w = Math.max(1, Math.round(W / b)), h = Math.max(1, Math.round(H / b));
+        tmp.width = w; tmp.height = h; tc.imageSmoothingEnabled = true; tc.drawImage(img, 0, 0, w, h);
+        ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0, w, h, 0, 0, W, H);
+        setTimeout(frame, i < 4 ? 260 : 170);
+      })();
+    };
+    img.src = imgDir() + file;
+    return box;
+  }
+
+  window.Nonogramm = { Nono: Nono, reveal: reveal };
 })();
