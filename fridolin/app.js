@@ -55,6 +55,9 @@
     try { return new Date().toLocaleString("de-CH", { timeZone: "Europe/Zurich", dateStyle: "medium", timeStyle: "short" }); }
     catch (e) { return new Date().toString(); }
   }
+  function B() { return CFG.base != null ? CFG.base : "fridolin/"; }
+  function H(s) { return String(s || "").split("{{BASE}}").join(B()); }
+  function garland() { return el("img", { class: "girlande", src: B() + "img/girlande.png", alt: "" }); }
   function visible() { return Math.min(CFG.tilesVisible || 1, ORD.length); }
   function puzzleUrl(i) { return PAGES.puzzle + "?n=" + i; }
 
@@ -125,6 +128,8 @@
     if (!(n >= 1 && n <= visible())) n = 1;
     document.querySelectorAll("[data-ord]").forEach(function (e) { e.textContent = ORD[n - 1] + " Rätsel"; });
     document.title = ORD[n - 1] + " Rätsel";
+    document.body.classList.add("framed");
+    document.body.style.backgroundImage = "url(" + B() + "img/rahmen" + (((n - 1) % 3) + 1) + ".jpg)";
     var codes = load("codes", {});
     function show(c) {
       box.innerHTML = "";
@@ -161,7 +166,7 @@
 
   function renderSchneeDoku(n, b, c) {
     var base = CFG.base != null ? CFG.base : "fridolin/";
-    var rules = el("div", { class: "section" }, c.rules.split("{{BASE}}").join(base));
+    var rules = el("div", { class: "section" }, H(c.rules));
     fillLegend(rules);
     b.appendChild(rules);
     var probe = new SD.Puzzle(c.probe, { help: true, check: true });
@@ -170,6 +175,7 @@
     div.appendChild(el("p", null, tx("trainingTeaser", "Noch nicht bereit für das eigentliche Rätsel? Dann trainiere mit zwei weiteren Fällen.")));
     div.appendChild(el("a", { class: "btn green", href: PAGES.training }, "🎿 Zum Trainingslager"));
     b.appendChild(div);
+    b.appendChild(garland());
     var fin = new SD.Puzzle(c.final, { help: !!CFG.finalHelp, check: false });
     fin.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fin.root);
@@ -224,8 +230,9 @@
 
   function renderGeheim(n, b, c) {
     var G = window.Geheim;
-    b.appendChild(el("div", { class: "section" }, c.intro));
+    b.appendChild(el("div", { class: "section" }, H(c.intro)));
     c.practice.forEach(function (p) { b.appendChild(new G.Decoder(p, { help: true, check: true }).root); });
+    b.appendChild(garland());
     var fd = new G.Decoder(c.final.decoder, { help: !!CFG.finalHelp, check: false });
     fd.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fd.root);
@@ -234,8 +241,9 @@
 
   function renderRebus(n, b, c) {
     var R = window.Rebus;
-    b.appendChild(el("div", { class: "section" }, c.intro));
+    b.appendChild(el("div", { class: "section" }, H(c.intro)));
     b.appendChild(new R.RebusSet(c.practice, { help: true, check: true }).root);
+    b.appendChild(garland());
     var fs = new R.RebusSet(c.final.set, { help: !!CFG.finalHelp, check: false });
     fs.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(fs.root);
@@ -244,8 +252,9 @@
 
   function renderNono(n, b, c) {
     var N = window.Nonogramm;
-    b.appendChild(el("div", { class: "section" }, c.intro));
+    b.appendChild(el("div", { class: "section" }, H(c.intro)));
     c.practice.forEach(function (p) { b.appendChild(new N.Nono(p, { help: true, check: true }).root); });
+    b.appendChild(garland());
     var f = new N.Nono(c.final.nono, { help: !!CFG.finalHelp, check: false });
     f.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(f.root);
@@ -254,8 +263,10 @@
 
   function renderLogik(n, b, c) {
     var L = window.Logik;
-    b.appendChild(el("div", { class: "section" }, c.intro));
-    c.practice.forEach(function (p) { b.appendChild(new L.Gitter(p, { help: true, check: true }).root); });
+    b.appendChild(el("div", { class: "section" }, H(c.intro)));
+    c.practice.forEach(function (p) { p.story = H(p.story); b.appendChild(new L.Gitter(p, { help: true, check: true }).root); });
+    c.final.grid.story = H(c.final.grid.story);
+    b.appendChild(garland());
     var f = new L.Gitter(c.final.grid, { help: !!CFG.finalHelp, check: false });
     f.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(f.root);

@@ -63,7 +63,13 @@
       for (var i = 0; i < n; i++) {
         var tr = el("tr", { class: i === n - 1 ? "bend" : "" });
         if (i === 0) { var cn = el("th", { class: "catrow", rowspan: n }); cn.appendChild(el("span", null, p.cats[r].name)); tr.appendChild(cn); }
-        tr.appendChild(el("th", { class: "itemrow" }, p.cats[r].items[i]));
+        var ih = el("th", { class: "itemrow" });
+        if (r === 0 && p.cats[0].imgs) {
+          var c0 = window.FRIDOLIN_CONFIG || {};
+          ih.appendChild(el("img", { class: "lg-face", alt: "", src: (c0.base != null ? c0.base : "fridolin/") + "img/" + p.cats[0].imgs[i] + ".png" }));
+        }
+        ih.appendChild(document.createTextNode(p.cats[r].items[i]));
+        tr.appendChild(ih);
         for (var c = 1; c <= self.m; c++) {
           for (var j = 0; j < n; j++) {
             var cls = j === n - 1 ? "bend" : "";

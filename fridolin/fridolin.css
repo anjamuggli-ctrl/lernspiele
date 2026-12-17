@@ -318,3 +318,16 @@ figcaption{font-size:14px;margin-top:6px;line-height:1.4}
 .lg-grid td.cell.ok::after{content:"✓";color:#1f6b45;font-size:19px}
 .lg-grid td.cell.hl{box-shadow:inset 0 0 0 3px #e8b64c}
 @media print{.print-logik .lg-layout{grid-template-columns:90mm 1fr}.print-logik .hint-small{display:none}.print-logik .lg-clues li{background:none;padding:1px 0;margin:0 0 2mm;font-size:9.5pt}.print-logik .lg-grid td{width:6.5mm;height:6.5mm}}
+
+/* ---------- Bilder: Rahmen, Girlande, Szenen ---------- */
+body.framed{background-color:#0f1f3d;background-size:cover;background-position:center;background-attachment:fixed}
+.garland{height:64px;background:url("img/girlande.png") center/contain no-repeat;opacity:1;margin-top:6px}
+img.girlande{display:block;width:min(720px,92%);margin:6px auto 14px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+img.scene{float:right;width:min(40%,300px);margin:0 0 10px 18px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+img.scene.left{float:left;margin:0 18px 10px 0}
+.section::after{content:"";display:block;clear:both}
+@media (max-width:640px){img.scene,img.scene.left{float:none;display:block;width:80%;margin:0 auto 10px}}
+.lg-face{width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover}
+@media print{img.girlande,img.scene{display:none}}
+.lg-layout,.pz-layout,.message,.nono-wrap,.rebus,.pigkey,.slider,.lsgrow{clear:both}
+.story img.scene{width:min(34%,240px)}
