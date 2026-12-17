@@ -133,6 +133,7 @@
       else if (c.type === "geheimschrift") renderGeheim(n, box, c);
       else if (c.type === "rebus") renderRebus(n, box, c);
       else if (c.type === "nonogramm") renderNono(n, box, c);
+      else if (c.type === "logik") renderLogik(n, box, c);
       else box.appendChild(el("div", { class: "section" }, c.html || ""));
     }
     function ask() {
@@ -246,6 +247,16 @@
     b.appendChild(el("div", { class: "section" }, c.intro));
     c.practice.forEach(function (p) { b.appendChild(new N.Nono(p, { help: true, check: true }).root); });
     var f = new N.Nono(c.final.nono, { help: !!CFG.finalHelp, check: false });
+    f.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
+    b.appendChild(f.root);
+    answerBox(n, c, f.root, function () { return c.final.successHead || ""; });
+  }
+
+  function renderLogik(n, b, c) {
+    var L = window.Logik;
+    b.appendChild(el("div", { class: "section" }, c.intro));
+    c.practice.forEach(function (p) { b.appendChild(new L.Gitter(p, { help: true, check: true }).root); });
+    var f = new L.Gitter(c.final.grid, { help: !!CFG.finalHelp, check: false });
     f.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(f.root);
     answerBox(n, c, f.root, function () { return c.final.successHead || ""; });

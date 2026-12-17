@@ -289,3 +289,32 @@ figcaption{font-size:14px;margin-top:6px;line-height:1.4}
 .reveal.done{animation:glow 1.6s ease-out 1}
 @keyframes glow{0%{box-shadow:0 0 0 0 rgba(232,182,76,.9)}100%{box-shadow:0 0 0 22px rgba(232,182,76,0),0 8px 26px rgba(0,0,0,.25)}}
 @media print{.reveal{display:none}}
+
+/* ---------- Logikgitter ---------- */
+.lg-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}
+@media (max-width:900px){.lg-layout{grid-template-columns:1fr}}
+.lg-clues{margin:6px 0;padding-left:1.6em}
+.lg-clues li{margin:0 0 7px;padding:4px 8px;border-radius:8px;background:#faf6ee;cursor:pointer;line-height:1.35}
+.lg-clues li.done{text-decoration:line-through;opacity:.5}
+.lg-clues li.flash{background:#fff1b8;box-shadow:0 0 0 2px #e8b64c}
+.lg-wrap{overflow-x:auto;padding-bottom:6px}
+.lg-grid{border-collapse:collapse;margin:4px 0;font:700 12.5px Nunito,sans-serif;user-select:none}
+.lg-grid th{background:#faf5e9;color:#2a2522;padding:2px 4px}
+.lg-grid th.catname{font-size:12px;color:#b3202a;border:1.5px solid #34312e;border-bottom:0}
+.lg-grid th.itemcol{height:92px;vertical-align:bottom;border-left:1px solid #e0d6c4}
+.lg-grid th.itemcol span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+.lg-grid th.itemcol.bend{border-right:2.5px solid #34312e}
+.lg-grid th.catrow{width:22px;color:#b3202a;border:1.5px solid #34312e;border-right:0}
+.lg-grid th.catrow span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+.lg-grid th.itemrow{text-align:right;white-space:nowrap;padding-right:8px;border-top:1px solid #e0d6c4}
+.lg-grid tr.bend th.itemrow,.lg-grid tr.bend td{border-bottom:2.5px solid #34312e}
+.lg-grid td{width:28px;height:28px;min-width:24px;padding:0;text-align:center}
+.lg-grid td.cell{border:1px solid #b9ae9c;background:#fff;cursor:pointer;font-size:16px;font-weight:900}
+.lg-grid td.cell.bend,.lg-grid td.void.bend{border-right:2.5px solid #34312e}
+.lg-grid td.void{background:transparent;border:0}
+.lg-grid tr.bend td.void{border-bottom:0}
+.lg-grid td.cell.x::after{content:"✕";color:#9a4b43}
+.lg-grid td.cell.ok{background:#e1f4e8}
+.lg-grid td.cell.ok::after{content:"✓";color:#1f6b45;font-size:19px}
+.lg-grid td.cell.hl{box-shadow:inset 0 0 0 3px #e8b64c}
+@media print{.print-logik .lg-layout{grid-template-columns:90mm 1fr}.print-logik .hint-small{display:none}.print-logik .lg-clues li{background:none;padding:1px 0;margin:0 0 2mm;font-size:9.5pt}.print-logik .lg-grid td{width:6.5mm;height:6.5mm}}
