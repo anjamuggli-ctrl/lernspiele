@@ -2,7 +2,7 @@
    tilesVisible: wie viele Rätsel-Kacheln sichtbar sind. finalHelp: Hilfe-Knopf auch beim eigentlichen Rätsel. */
 window.FRIDOLIN_CONFIG = {
   "web3formsKey": "f4b8e0de-8fc9-4a7f-99e8-10e777065fa7",
-  "tilesVisible": 2,
+  "tilesVisible": 3,
   "finalHelp": false,
   "fromName": "Rätselspiel Fridolin",
   "base": "",
@@ -12,6 +12,10 @@ window.FRIDOLIN_CONFIG = {
     "training": "training.html"
   },
   "storage": "fridolin",
+  "imgbbKey": "",
+  "tileNames": {
+    "4": "Das grosse Finale"
+  },
   "game": "Fridolin",
   "player": "Manuela",
   "t": {

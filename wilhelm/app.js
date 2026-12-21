@@ -58,6 +58,7 @@
   function B() { return CFG.base != null ? CFG.base : "fridolin/"; }
   function H(s) { return String(s || "").split("{{BASE}}").join(B()); }
   function garland() { return el("img", { class: "girlande", src: B() + "img/girlande.png", alt: "" }); }
+  function tname(i) { return (CFG.tileNames && CFG.tileNames[i]) || (ORD[i - 1] + " Rätsel"); }
   function visible() { return Math.min(CFG.tilesVisible || 1, ORD.length); }
   function puzzleUrl(i) { return PAGES.puzzle + "?n=" + i; }
 
@@ -97,7 +98,7 @@
         var tile = el("section", { class: "tile", id: "raetsel-" + i });
         var head = el("div", { class: "tile-head" });
         head.appendChild(el("span", { class: "ico" }, "🔒"));
-        var ht = el("div"); ht.appendChild(el("h2", null, ORD[i - 1] + " Rätsel"));
+        var ht = el("div"); ht.appendChild(el("h2", null, tname(i)));
         var sub = el("div", { class: "sub" }, tx("lockedSub", "Gesperrt – Code aus dem Brief nötig"));
         ht.appendChild(sub); head.appendChild(ht);
         tile.appendChild(head);
@@ -126,8 +127,8 @@
     var box = document.getElementById("puzzle");
     var n = parseInt(new URLSearchParams(location.search).get("n") || "1", 10);
     if (!(n >= 1 && n <= visible())) n = 1;
-    document.querySelectorAll("[data-ord]").forEach(function (e) { e.textContent = ORD[n - 1] + " Rätsel"; });
-    document.title = ORD[n - 1] + " Rätsel";
+    document.querySelectorAll("[data-ord]").forEach(function (e) { e.textContent = tname(n); });
+    document.title = tname(n);
     document.body.classList.add("framed");
     document.body.style.backgroundImage = "url(" + B() + "img/rahmen" + (((n - 1) % 3) + 1) + ".jpg)";
     var codes = load("codes", {});
@@ -139,6 +140,7 @@
       else if (c.type === "rebus") renderRebus(n, box, c);
       else if (c.type === "nonogramm") renderNono(n, box, c);
       else if (c.type === "logik") renderLogik(n, box, c);
+      else if (c.type === "finale") renderFinale(n, box, c);
       else box.appendChild(el("div", { class: "section" }, c.html || ""));
     }
     function ask() {
@@ -271,6 +273,30 @@
     f.root.querySelector("h3").innerHTML = "🔐 Das eigentliche Rätsel: " + c.final.title;
     b.appendChild(f.root);
     answerBox(n, c, f.root, function () { return c.final.successHead || ""; });
+  }
+
+  function renderFinale(n, b, c) {
+    window.Finale.render(n, b, { story: H(c.story), sceneImg: c.sceneImg, uploadTitle: c.uploadTitle, uploadIntro: H(c.uploadIntro), caption: c.caption, thanks: c.thanks },
+      function (data, done) {
+        var solvedNow = load("solved", {}), before = !!solvedNow[n];
+        solvedNow[n] = Date.now(); store("solved", solvedNow);
+        function mail(url) {
+          queueMail("📸 " + (CFG.game || "Rätselspiel") + ": Foto vom Schneemann ist da!", [
+            (CFG.player || "Jemand") + " hat ein Foto hochgeladen!", "",
+            url ? "Foto: " + url : "Foto: (kein Bilddienst eingerichtet – das Foto ist nur auf dem Gerät gespeichert)",
+            "Zeit: " + now(),
+            "Schon früher ein Foto hochgeladen: " + (before ? "ja" : "nein")
+          ]);
+        }
+        if (!CFG.imgbbKey) { mail(null); done(true); return; }
+        var fd = new FormData();
+        fd.append("image", data.split(",")[1]);
+        fd.append("name", (CFG.game || "schneemann").toLowerCase() + "-" + Date.now());
+        fetch("https://api.imgbb.com/1/upload?key=" + encodeURIComponent(CFG.imgbbKey), { method: "POST", body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { var url = j && j.data && (j.data.url_viewer || j.data.url); mail(url || null); done(!!url); })
+          .catch(function () { mail(null); done(false); });
+      });
   }
 
   /* ---------- Trainingsseite ---------- */

@@ -331,3 +331,15 @@ img.scene.left{float:left;margin:0 18px 10px 0}
 @media print{img.girlande,img.scene{display:none}}
 .lg-layout,.pz-layout,.message,.nono-wrap,.rebus,.pigkey,.slider,.lsgrow{clear:both}
 .story img.scene{width:min(34%,240px)}
+
+/* ---------- Finale ---------- */
+.finale-upload{position:relative;overflow:hidden;text-align:center}
+.finale-upload > div:first-of-type{text-align:left}
+.upload-btn{display:inline-block;margin-top:10px;font-size:18px;padding:12px 22px;cursor:pointer}
+.polaroid{display:none;margin:18px auto 6px;background:#fff;padding:14px 14px 10px;max-width:520px;box-shadow:0 10px 28px rgba(0,0,0,.3);transform:rotate(-2deg);border-radius:4px}
+.polaroid img{display:block;width:100%;height:auto;border-radius:2px}
+.polaroid .pcap{font:700 26px "Mountains of Christmas",Georgia,serif;color:#b3202a;margin-top:8px}
+.polaroid.pop{animation:pop .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:rotate(-12deg) scale(.3);opacity:0}100%{transform:rotate(-2deg) scale(1);opacity:1}}
+.flake{position:absolute;top:-30px;animation:fall 3.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(900px) rotate(360deg);opacity:0}}
