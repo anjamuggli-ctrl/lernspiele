@@ -12,7 +12,7 @@ window.FRIDOLIN_CONFIG = {
     "training": "training.html"
   },
   "storage": "wilhelm",
-  "imgbbKey": "",
+  "imgbbKey": "3ed3761d7e81ae8c1ae2a4152618ae36",
   "tileNames": {
     "5": "Das grosse Finale"
   },
